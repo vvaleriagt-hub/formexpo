@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico de Andén · Mundiacero</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #922B21;
+    --red-light: #F9EBEA;
+    --steel: #1C2128;
+    --steel-mid: #2D3748;
+    --gray: #6B7280;
+    --gray-light: #F3F4F6;
+    --white: #FFFFFF;
+    --border: #E5E7EB;
+    --success: #166534;
+    --success-bg: #DCFCE7;
+    --warn-bg: #FEF3C7;
+    --warn: #92400E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--steel);
+    min-height: 100vh;
+    color: var(--steel);
+    overflow-x: hidden;
+  }
+
+  /* === LAYOUT === */
+  .page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    background: var(--red);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .logo-mark {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  .sidebar-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .sidebar-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+  }
+
+  .steps-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .step-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    position: relative;
+  }
+  .step-nav-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 36px;
+    width: 1px;
+    height: calc(100% - 16px);
+    background: rgba(255,255,255,0.2);
+  }
+  .step-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,0.5);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .step-dot.active {
+    background: #fff;
+    border-color: #fff;
+    color: var(--red);
+  }
+  .step-dot.done {
+    background: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.5);
+    color: #fff;
+  }
+  .step-dot.done::before { content: '✓'; }
+  .step-dot.done span { display: none; }
+  .step-nav-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    transition: color 0.3s;
+  }
+  .step-nav-label.active { color: #fff; font-weight: 500; }
+  .step-nav-label.done { color: rgba(255,255,255,0.7); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .sidebar-footer p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+  }
+
+  /* === MAIN CONTENT === */
+  .main {
+    background: var(--gray-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    min-height: 100vh;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2.5rem 2.5rem;
+    width: 100%;
+    max-width: 580px;
+    box-shadow: 0 2px 40px rgba(0,0,0,0.08);
+    animation: fadeUp 0.35s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .question {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    color: var(--steel);
+    line-height: 1.1;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.55;
+    margin-bottom: 1.75rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    width: 100%;
+    position: relative;
+  }
+  .option-btn:hover {
+    border-color: var(--red);
+    background: var(--red-light);
+    transform: translateX(2px);
+  }
+  .option-btn.selected {
+    border-color: var(--red);
+    background: var(--red-light);
+  }
+  .option-btn.selected::after {
+    content: '✓';
+    position: absolute;
+    right: 16px;
+    color: var(--red);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .opt-icon {
+    width: 40px; height: 40px;
+    background: var(--gray-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .opt-main {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--steel);
+    margin-bottom: 2px;
+  }
+  .opt-desc {
+    font-size: 12px;
+    color: var(--gray);
+  }
+
+  /* nav buttons */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-back {
+    padding: 10px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--gray);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-back:hover { border-color: var(--steel); color: var(--steel); }
+
+  .btn-next {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    background: var(--red);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s, background 0.15s, transform 0.1s;
+    margin-left: auto;
+  }
+  .btn-next.ready {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .btn-next.ready:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .btn-next.ready:active { transform: scale(0.98); }
+
+  /* === RESULT === */
+  .result-header {
+    background: var(--steel);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: var(--red);
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+  .result-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .result-product {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .result-product-icon { font-size: 28px; margin-right: 8px; }
+  .result-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+  }
+
+  .tags-section { margin-bottom: 1rem; }
+  .tags-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gray);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-green { background: var(--success-bg); color: var(--success); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn); }
+
+  .expert-note {
+    background: var(--gray-light);
+    border-left: 3px solid var(--red);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+  .expert-note strong { color: var(--steel); }
+
+  .also-box {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 1.25rem;
+  }
+  .also-label { font-size: 11px; color: var(--gray); margin-bottom: 6px; }
+  .also-item { font-size: 13px; color: var(--steel); display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+  .also-dot { color: var(--red); }
+
+  .cta-box {
+    background: var(--red);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .cta-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.5;
+  }
+  .cta-text strong { color: #fff; font-weight: 500; display: block; margin-bottom: 2px; }
+  .btn-cta {
+    padding: 11px 20px;
+    background: #fff;
+    color: var(--red);
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .btn-cta:hover { background: var(--red-light); transform: translateY(-1px); }
+
+  .restart-link {
+    display: block;
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 12px;
+    color: var(--gray);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    text-decoration: underline;
+  }
+  .restart-link:hover { color: var(--steel); }
+
+  /* progress strip at top */
+  .progress-strip {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    .page { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      padding: 1.5rem 1.25rem;
+    }
+    .steps-nav { display: none; }
+    .sidebar-heading { font-size: 28px; }
+    .main { padding: 1.5rem 1rem; align-items: flex-start; }
+    .card { padding: 1.5rem; border-radius: 14px; }
+    .question { font-size: 26px; }
+    .result-product { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo-mark">MUNDIACERO</div>
+      <div class="logo-sub">Equipamiento Industrial</div>
+    </div>
+    <div class="sidebar-heading">Diagnóstico<br>de Andén</div>
+    <p class="sidebar-desc">Responde 5 preguntas y te decimos qué rampa es la ideal para tu operación. Sin tecnicismos, sin compromiso.</p>
+    <nav class="steps-nav" id="stepsNav"></nav>
+    <div class="sidebar-footer">
+      <p>Fabricamos rampas mecánicas, hidráulicas, minidocks y rampas de patio. +20 años de experiencia en equipamiento industrial.</p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="card" id="card">
+      <div class="progress-strip"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+      <div id="content"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const ALL_STEPS = [
+  {
+    id: "etapa",
+    label: "Punto de partida",
+    question: "¿En qué etapa está tu andén?",
+    hint: "Esto define qué soluciones son posibles. No hay respuesta incorrecta.",
+    options: [
+      { icon: "🏗️", main: "Construyendo o remodelando", desc: "Tengo libertad de hacer obra civil", val: "construccion" },
+      { icon: "🏭", main: "Andén ya construido", desc: "Busco equipar o mejorar lo que tengo", val: "existente" },
+      { icon: "📦", main: "Cargo a nivel de piso", desc: "Sin andén elevado, camiones al ras", val: "piso" }
+    ]
+  },
+  {
+    id: "volumen",
+    label: "Operación diaria",
+    question: "¿Cuántos movimientos de carga/descarga tienen al día?",
+    hint: "El volumen define si conviene una solución manual o automatizada.",
+    options: [
+      { icon: "🔹", main: "Pocos — 1 a 5 camiones", desc: "Operación ligera o esporádica", val: "bajo" },
+      { icon: "🔸", main: "Moderados — 5 a 20 camiones", desc: "Operación regular de lunes a viernes", val: "medio" },
+      { icon: "🔺", main: "Alto volumen — más de 20", desc: "Operación continua o turnos 24/7", val: "alto" }
+    ]
+  },
+  {
+    id: "carga",
+    label: "Equipo de maniobra",
+    question: "¿Qué equipo usan para mover la mercancía?",
+    hint: "No necesitas saber el tonelaje exacto, elige el que más se parezca al tuyo.",
+    options: [
+      { icon: "🛒", main: "Pallet jack o transpaleta manual", desc: "Sin motor, el operador lo empuja", val: "ligero" },
+      { icon: "🚜", main: "Montacargas eléctrico o contrapeso", desc: "Equipo motorizado estándar de bodega", val: "medio" },
+      { icon: "⚙️", main: "Montacargas pesado o reach truck", desc: "Equipo de gran tonelaje o especial", val: "pesado" },
+      { icon: "❓", main: "No estoy seguro del tipo", desc: "Sé que usamos montacargas pero nada más", val: "desconocido" }
+    ]
+  },
+  {
+    id: "diferencia",
+    label: "Desnivel",
+    question: "¿Hay mucha diferencia de altura entre tu piso y los camiones?",
+    hint: "Rampas estándar compensan hasta 15 cm. Diferencias mayores requieren soluciones específicas.",
+    options: [
+      { icon: "📏", main: "Poca diferencia — menos de 15 cm", desc: "Camiones llegan cerca del nivel del andén", val: "poca" },
+      { icon: "📐", main: "Diferencia media — 15 a 30 cm", desc: "Variación normal entre distintos camiones", val: "media" },
+      { icon: "⬆️", main: "Diferencia grande o muy variable", desc: "Reciben desde rabones hasta trailers", val: "grande" },
+      { icon: "❓", main: "No lo sé con exactitud", desc: "Necesitamos medirlo", val: "desconocido" }
+    ]
+  },
+  {
+    id: "prioridad",
+    label: "Tu prioridad",
+    question: "¿Qué es lo más importante para ti al elegir el equipo?",
+    hint: "Esto afina la recomendación final para tu operación.",
+    options: [
+      { icon: "💲", main: "Costo inicial bajo", desc: "La inversión inicial es el factor clave", val: "costo" },
+      { icon: "⚡", main: "Velocidad de operación", desc: "Cada minuto cuenta en mi andén", val: "velocidad" },
+      { icon: "🔧", main: "Mínimo mantenimiento", desc: "Quiero un equipo que trabaje solo", val: "mantenimiento" },
+      { icon: "🛡️", main: "Seguridad del personal", desc: "Primero la protección de mis operadores", val: "seguridad" }
+    ]
+  }
+];
+
+let answers = {};
+let current = 0;
+let steps = [...ALL_STEPS];
+
+function getSteps(etapa) {
+  if (etapa === "piso") return ALL_STEPS.filter(s => ["etapa","volumen","carga","prioridad"].includes(s.id));
+  return [...ALL_STEPS];
+}
+
+function computeResult() {
+  const et = answers.etapa;
+  const vol = answers.volumen;
+  const carga = answers.carga;
+  const dif = answers.diferencia || "desconocido";
+
+  if (et === "piso") {
+    return {
+      tipo: "Rampa de Patio",
+      icon: "🚛",
+      desc: "Solución móvil que no requiere obra civil. Se adapta a cualquier camión y permite cargar directo desde nivel de suelo.",
+      pros: ["Sin obra civil requerida", "Portátil y reubicable", "Disponibilidad inmediata", "Costo inicial accesible"],
+      cons: ["Requiere maniobra para posicionar", "Menor velocidad vs andén fijo"],
+      nota: "Puedes complementarla con topes de patio Mundiacero para inmovilizar el camión durante la maniobra y evitar accidentes.",
+      alt: null
+    };
+  }
+
+  if (et === "construccion") {
+    if (carga === "pesado" || vol === "alto") {
+      return {
+        tipo: "Rampa Hidráulica Empotrada",
+        icon: "💧",
+        desc: "La solución de mayor rendimiento. Operación con un botón, capacidades hasta 8+ toneladas, ideal para demanda alta y cargas pesadas.",
+        pros: ["Hasta 8+ ton de capacidad", "Operación con un botón", "15–20 años de vida útil", "Velocidad máxima de ciclo", "Seguridad integrada"],
+        cons: ["Requiere fosa en obra", "Inversión inicial mayor"],
+        nota: "Al estar en construcción, este es el momento ideal: la fosa tiene costo mínimo cuando se integra desde el inicio del proyecto.",
+        alt: "Si el presupuesto es ajustado · Rampa Mecánica"
+      };
+    }
+    if (vol === "bajo" && carga === "ligero") {
+      return {
+        tipo: "Rampa Mecánica",
+        icon: "⚙️",
+        desc: "Robusta, económica y sin necesidad de electricidad. Ideal para operaciones ligeras donde se busca confiabilidad sin complicaciones.",
+        pros: ["Menor costo inicial", "Sin electricidad ni hidráulico", "Bajo mantenimiento", "12–18 años de vida útil"],
+        cons: ["Operación manual (requiere esfuerzo)", "Menor velocidad en ciclos intensivos"],
+        nota: "Excelente opción cuando la frecuencia de uso no justifica una inversión en sistema hidráulico.",
+        alt: "Mayor comodidad o volumen · Rampa Hidráulica"
+      };
+    }
+    return {
+      tipo: "Rampa Hidráulica Empotrada",
+      icon: "💧",
+      desc: "Con obra en marcha, la hidráulica empotrada ofrece el mejor balance de desempeño, seguridad y valor a largo plazo.",
+      pros: ["Alta capacidad de carga", "Operación con un botón", "Rango de nivelación amplio", "Durabilidad superior"],
+      cons: ["Requiere fosa (óptimo hacerla ahora)"],
+      nota: "Aprovecha que estás construyendo: integrar la fosa desde el inicio evita costos de demolición y remodelación futura.",
+      alt: "Opción económica · Rampa Mecánica"
+    };
+  }
+
+  if (et === "existente") {
+    if (dif === "grande" || dif === "desconocido") {
+      return {
+        tipo: "Diagnóstico Técnico in situ",
+        icon: "🔍",
+        desc: "Con variaciones de altura significativas o desconocidas, lo primero es medir correctamente. Nuestro equipo va a tu instalación y evalúa la solución exacta.",
+        pros: ["Evitas comprar el equipo equivocado", "Identificamos restricciones del andén existente", "Asesoría sin costo ni compromiso"],
+        cons: [],
+        nota: "Este es el primer paso correcto. Después de la visita técnica, te entregamos una propuesta a la medida de tu instalación.",
+        alt: null
+      };
+    }
+    if (vol === "alto" || carga === "pesado") {
+      return {
+        tipo: "Rampa Hidráulica Autoportante",
+        icon: "💧",
+        desc: "Para andenes existentes con alta demanda. La versión autoportante se instala sin fosa y con mínima obra.",
+        pros: ["Sin fosa (versión autoportante)", "Alta capacidad y velocidad", "Instalación sin obra mayor", "Operación ergonómica"],
+        cons: ["Requiere toma eléctrica cercana", "Mayor inversión vs mecánica"],
+        nota: "La versión 'box' es ideal si tu andén tiene o puede adaptarse con una fosa pequeña.",
+        alt: "Volumen moderado · Rampa Mecánica · Altura estándar · Minidock"
+      };
+    }
+    if (dif === "poca") {
+      return {
+        tipo: "Minidock",
+        icon: "🔩",
+        desc: "Para andenes con altura estándar, el minidock es la solución más rápida y económica: se instala en la cara del andén, sin obra, en pocas horas.",
+        pros: ["Sin fosa, sin obra civil", "Instalación en horas", "Capacidades desde 2 hasta 6.8 ton", "Costo más accesible"],
+        cons: ["Rango de nivelación limitado (±12 cm)", "Solo funciona con alturas estándar de camión"],
+        nota: "Ideal si tus camiones llegan siempre a altura similar. Si recibes trailers y rabones mezclados, mejor evalúa una rampa mecánica.",
+        alt: "Mayor rango de altura · Rampa Mecánica"
+      };
+    }
+    return {
+      tipo: "Rampa Mecánica",
+      icon: "⚙️",
+      desc: "Versátil para andenes existentes de operación moderada. Se instala en fosa existente o con adaptación mínima.",
+      pros: ["Sin electricidad requerida", "Robusta y confiable", "Menor costo que hidráulica", "Mantenimiento sencillo"],
+      cons: ["Operación manual", "Velocidad menor en uso intensivo"],
+      nota: "Si tu andén tiene fosa existente, la instalación es directa. Sin fosa, evaluamos la mejor adaptación con mínima intervención.",
+      alt: "Mayor demanda · Rampa Hidráulica · Altura estándar · Minidock"
+    };
+  }
+
+  return { tipo: "Asesoría Personalizada", icon: "🎯", desc: "Tu caso requiere evaluación directa.", pros: [], cons: [], nota: "", alt: null };
+}
+
+function renderNav() {
+  const nav = document.getElementById("stepsNav");
+  nav.innerHTML = "";
+  steps.forEach((s, i) => {
+    const done = i < current;
+    const active = i === current;
+    nav.innerHTML += `
+      <div class="step-nav-item">
+        <div class="step-dot ${done ? 'done' : ''} ${active ? 'active' : ''}">
+          <span>${i + 1}</span>
+        </div>
+        <span class="step-nav-label ${done ? 'done' : ''} ${active ? 'active' : ''}">${s.label}</span>
+      </div>
+    `;
+  });
+}
+
+function renderStep() {
+  const step = steps[current];
+  const total = steps.length;
+  const pct = (current / total) * 100;
+  document.getElementById("prog").style.width = pct + "%";
+
+  const card = document.getElementById("card");
+  card.style.animation = "none";
+  card.offsetHeight;
+  card.style.animation = "fadeUp 0.35s ease both";
+
+  renderNav();
+
+  const sel = answers[step.id];
+
+  document.getElementById("content").innerHTML = `
+    <div class="step-label">${step.label} · ${current + 1} de ${total}</div>
+    <div class="question">${step.question}</div>
+    <p class="hint">${step.hint}</p>
+    <div class="options" id="opts">
+      ${step.options.map(opt => `
+        <button class="option-btn${sel === opt.val ? ' selected' : ''}" data-val="${opt.val}">
+          <div class="opt-icon">${opt.icon}</div>
+          <div>
+            <div class="opt-main">${opt.main}</div>
+            <div class="opt-desc">${opt.desc}</div>
+          </div>
+        </button>
+      `).join("")}
+    </div>
+    <div class="nav-row">
+      ${current > 0 ? '<button class="btn-back" id="backBtn">← Atrás</button>' : '<span></span>'}
+      <button class="btn-next${sel ? ' ready' : ''}" id="nextBtn">
+        ${current === total - 1 ? 'Ver recomendación →' : 'Siguiente →'}
+      </button>
+    </div>
+  `;
+
+  document.querySelectorAll(".option-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.val;
+      answers[step.id] = val;
+      if (step.id === "etapa") steps = getSteps(val);
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("nextBtn").classList.add("ready");
+    });
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    if (!answers[step.id]) return;
+    if (current < steps.length - 1) { current++; renderStep(); }
+    else showResult();
+  });
+
+  const back = document.getElementById("backBtn");
+  if (back) back.addEventListener("click", () => { current--; renderStep(); });
+}
+
+function showResult() {
+  document.getElementById("prog").style.width = "100%";
+  const r = computeResult();
+
+  const card = document.getElementById("card");
+  card.style.animation = "none"; card.offsetHeight; card.style.animation = "fadeUp 0.35s ease both";
+
+  // update sidebar nav — all done
+  const nav = document.getElementById("stepsNav");
+  nav.querySelectorAll(".step-dot").forEach(d => { d.className = "step-dot done"; d.querySelector("span") && (d.querySelector("span").style.display="none"); });
+  nav.querySelectorAll(".step-nav-label").forEach(l => { l.className = "step-nav-label done"; });
+
+  const prosHTML = r.pros.map(p => `<span class="tag tag-green">${p}</span>`).join("");
+  const consHTML = r.cons.map(c => `<span class="tag tag-warn">${c}</span>`).join("");
+  const altHTML = r.alt ? `
+    <div class="also-box">
+      <div class="also-label">También podría funcionar para tu caso:</div>
+      ${r.alt.split("·").map(a => `<div class="also-item"><span class="also-dot">›</span><span>${a.trim()}</span></div>`).join("")}
+    </div>` : "";
+
+  document.getElementById("content").innerHTML = `
+    <div class="result-header">
+      <div class="result-badge">Recomendación Mundiacero</div>
+      <div class="result-product"><span class="result-product-icon">${r.icon}</span>${r.tipo}</div>
+      <p class="result-desc">${r.desc}</p>
+    </div>
+
+    ${r.pros.length ? `<div class="tags-section"><div class="tags-label">Ventajas para tu operación</div><div class="tags">${prosHTML}</div></div>` : ""}
+    ${r.cons.length ? `<div class="tags-section"><div class="tags-label">Consideraciones</div><div class="tags">${consHTML}</div></div>` : ""}
+
+    ${r.nota ? `<div class="expert-note"><strong>Nota del experto:</strong> ${r.nota}</div>` : ""}
+
+    ${altHTML}
+
+    <div class="cta-box">
+      <div class="cta-text">
+        <strong>¿Quieres confirmar esta recomendación?</strong>
+        Un especialista visita tu instalación y valida el equipo ideal para ti. Sin costo, sin compromiso.
+      </div>
+      <button class="btn-cta" onclick="window.open('https://wa.me/521XXXXXXXXXX?text=Hola%2C%20hice%20el%20diagn%C3%B3stico%20de%20and%C3%A9n%20y%20me%20recomendaron%20${encodeURIComponent(r.tipo)}%2C%20me%20gustar%C3%ADa%20agendar%20una%20asesor%C3%ADa','_blank')">
+        Agendar asesoría →
+      </button>
+    </div>
+
+    <button class="restart-link" onclick="restart()">Reiniciar diagnóstico</button>
+  `;
+}
+
+function restart() {
+  answers = {}; current = 0; steps = [...ALL_STEPS];
+  document.getElementById("prog").style.width = "0%";
+  renderStep();
+}
+
+renderStep();
+</script>
+</body>
+</html>
